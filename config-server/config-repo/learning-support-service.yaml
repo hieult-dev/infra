@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: ${LIBRARY_DB_URL:jdbc:postgresql://localhost:5437/library_db}
-    username: ${LIBRARY_DB_USERNAME:postgres}
-    password: ${LIBRARY_DB_PASSWORD}
+    url: ${LEARNING_SUPPORT_DB_URL:jdbc:postgresql://localhost:5433/learning_support_db}
+    username: ${LEARNING_SUPPORT_DB_USERNAME:postgres}
+    password: ${LEARNING_SUPPORT_DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -13,17 +13,13 @@ spring:
 app:
   auth:
     internal-jwt-issuer: ${INTERNAL_JWT_ISSUER:urn:code-base:api-gateway}
-    internal-jwt-secret: ${GATEWAY_INTERNAL_JWT_SECRET}
+    internal-jwt-secret: ${GATEWAY_INTERNAL_JWT_SECRET:HK5r8WcYA8J8jo2ruIBCEXRcHhUfSDUqP16H29P1sxo=}
   security:
     public-endpoints:
       - method: GET
         patterns:
           - /actuator/health
           - /actuator/info
-
-library:
-  content:
-    base-url: ${CONTENT_SERVICE_URL:http://localhost:8082}
 
 management:
   endpoints:
@@ -34,3 +30,4 @@ management:
     health:
       probes:
         enabled: true
+

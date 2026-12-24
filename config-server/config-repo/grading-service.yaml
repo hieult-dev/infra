@@ -39,8 +39,8 @@ grading:
     topic-ttl: PT1M
   access:
     base-url: ${ACCESS_SERVICE_URL:http://localhost:8084}
-  # OpenAI-compatible chat completions. Each value falls back to the one Learning uses, so one .env serves both. Blank
-  # values turn grading off: every request fails at once, so its learner can be offered an examiner.
+  # OpenAI-compatible chat completions. Each value falls back to the LEARNING_* name it had while Learning graded, so an
+  # existing .env keeps working. Blank values turn grading off: every request fails at once, so its learner can be offered an examiner.
   llm:
     base-url: ${GRADING_LLM_BASE_URL:${LEARNING_LLM_BASE_URL:}}
     api-key: ${GRADING_LLM_API_KEY:${LEARNING_LLM_API_KEY:}}
@@ -83,8 +83,8 @@ grading:
     daily-limit: ${GRADING_WRITING_DAILY_LIMIT:20}
     premium-daily-limit: ${GRADING_WRITING_PREMIUM_DAILY_LIMIT:40}
     quota-zone: Asia/Ho_Chi_Minh
-  # Azure Speech: transcript and pronunciation scores of a recording. Each value falls back to the one Learning uses. A
-  # blank key or region makes every Speaking request fail at once. locale en-US also gives an intonation score.
+  # Azure Speech: transcript and pronunciation scores of a recording. Each value falls back to its LEARNING_*
+  # name. A blank key or region makes every Speaking request fail at once. locale en-US also gives an intonation score.
   speech:
     key: ${GRADING_SPEECH_KEY:${LEARNING_SPEECH_KEY:}}
     region: ${GRADING_SPEECH_REGION:${LEARNING_SPEECH_REGION:}}
@@ -93,8 +93,6 @@ grading:
     # Recordings Azure analyses at once for this instance. Keep it within what the tier of the Azure resource allows:
     # Standard (S0) 100 by default, Free (F0) 1 (then set speaking.analysis-parallelism to 1 as well).
     max-concurrent: ${GRADING_SPEECH_MAX_CONCURRENT:${LEARNING_SPEECH_MAX_CONCURRENT:16}}
-  # The rules are the ones Learning grades Speaking with (learning.speaking.*), so that both give the same bands while both
-  # can grade.
   speaking:
     # The bucket Learning and Assessment store the recordings in.
     bucket: ${GRADING_SPEAKING_BUCKET:${LEARNING_SPEAKING_BUCKET:speaking-recordings}}
@@ -114,39 +112,38 @@ grading:
     retry-delay-ms: ${GRADING_RETRY_DELAY_MS:30000}
     max-delivery-attempts: ${GRADING_MAX_DELIVERY_ATTEMPTS:5}
     consumer-enabled: ${GRADING_CONSUMER_ENABLED:true}
-  # The rules below are the ones Learning grades with (learning.writing.*), read from the same variables so that both
-  # services give the same bands while both can grade.
+  # Each value falls back to the LEARNING_* name it had while Learning graded.
   writing:
     # Corrections kept per essay with the second prompt template; the first template keeps its own ceiling of 10.
-    max-corrections: ${LEARNING_WRITING_MAX_CORRECTIONS:30}
+    max-corrections: ${GRADING_WRITING_MAX_CORRECTIONS:${LEARNING_WRITING_MAX_CORRECTIONS:30}}
     # Prompt template the grader uses; the rubric is always the one Content marks active. Set v2 or v1 to roll back.
-    default-template: ${LEARNING_WRITING_DEFAULT_TEMPLATE:v3}
+    default-template: ${GRADING_WRITING_DEFAULT_TEMPLATE:${LEARNING_WRITING_DEFAULT_TEMPLATE:v3}}
     # Thresholds follow the public band descriptors: band 6 TA/TR needs an overview, a clear position and every part of
     # the task, so those rules cap at 5.0; a tangential answer is band 4, and so is an essay that gives no position at
     # all when the question asks for one. Set by the product owner without a human examiner review. A cap left blank
     # switches its rule off.
-    band-caps-enabled: ${LEARNING_WRITING_BAND_CAPS_ENABLED:true}
-    too-short-band-cap: ${LEARNING_WRITING_TOO_SHORT_BAND_CAP:5.0}
-    off-topic-band-cap: ${LEARNING_WRITING_OFF_TOPIC_BAND_CAP:4.0}
-    no-overview-band-cap: ${LEARNING_WRITING_NO_OVERVIEW_BAND_CAP:5.0}
-    partial-answer-band-cap: ${LEARNING_WRITING_PARTIAL_ANSWER_BAND_CAP:5.0}
-    no-position-band-cap: ${LEARNING_WRITING_NO_POSITION_BAND_CAP:4.0}
+    band-caps-enabled: ${GRADING_WRITING_BAND_CAPS_ENABLED:${LEARNING_WRITING_BAND_CAPS_ENABLED:true}}
+    too-short-band-cap: ${GRADING_WRITING_TOO_SHORT_BAND_CAP:${LEARNING_WRITING_TOO_SHORT_BAND_CAP:5.0}}
+    off-topic-band-cap: ${GRADING_WRITING_OFF_TOPIC_BAND_CAP:${LEARNING_WRITING_OFF_TOPIC_BAND_CAP:4.0}}
+    no-overview-band-cap: ${GRADING_WRITING_NO_OVERVIEW_BAND_CAP:${LEARNING_WRITING_NO_OVERVIEW_BAND_CAP:5.0}}
+    partial-answer-band-cap: ${GRADING_WRITING_PARTIAL_ANSWER_BAND_CAP:${LEARNING_WRITING_PARTIAL_ANSWER_BAND_CAP:5.0}}
+    no-position-band-cap: ${GRADING_WRITING_NO_POSITION_BAND_CAP:${LEARNING_WRITING_NO_POSITION_BAND_CAP:4.0}}
     # Errors in most sentences, counted from the corrections: a share of 0.8 means errors in four sentences in five. A cap
     # left blank switches its rule off. The values are proposals for an examiner to check against gold essays.
     density:
-      grammar-share: ${LEARNING_WRITING_DENSE_GRAMMAR_SHARE:0.8}
+      grammar-share: ${GRADING_WRITING_DENSE_GRAMMAR_SHARE:${LEARNING_WRITING_DENSE_GRAMMAR_SHARE:0.8}}
       # Off: grammar errors in most sentences also mark band 5 essays whose meaning stays clear.
-      grammar-band-cap: ${LEARNING_WRITING_DENSE_GRAMMAR_BAND_CAP:}
-      vocabulary-share: ${LEARNING_WRITING_DENSE_VOCABULARY_SHARE:0.5}
-      vocabulary-band-cap: ${LEARNING_WRITING_DENSE_VOCABULARY_BAND_CAP:4.0}
-      coherence-share: ${LEARNING_WRITING_DENSE_COHERENCE_SHARE:0.3}
-      coherence-band-cap: ${LEARNING_WRITING_DENSE_COHERENCE_BAND_CAP:4.5}
+      grammar-band-cap: ${GRADING_WRITING_DENSE_GRAMMAR_BAND_CAP:${LEARNING_WRITING_DENSE_GRAMMAR_BAND_CAP:}}
+      vocabulary-share: ${GRADING_WRITING_DENSE_VOCABULARY_SHARE:${LEARNING_WRITING_DENSE_VOCABULARY_SHARE:0.5}}
+      vocabulary-band-cap: ${GRADING_WRITING_DENSE_VOCABULARY_BAND_CAP:${LEARNING_WRITING_DENSE_VOCABULARY_BAND_CAP:4.0}}
+      coherence-share: ${GRADING_WRITING_DENSE_COHERENCE_SHARE:${LEARNING_WRITING_DENSE_COHERENCE_SHARE:0.3}}
+      coherence-band-cap: ${GRADING_WRITING_DENSE_COHERENCE_BAND_CAP:${LEARNING_WRITING_DENSE_COHERENCE_BAND_CAP:4.5}}
       # Sentences whose grammar error leaves the reader guessing the meaning (the model's impedesMeaning flag).
-      impeding-grammar-share: ${LEARNING_WRITING_DENSE_IMPEDING_GRAMMAR_SHARE:0.5}
-      impeding-grammar-band-cap: ${LEARNING_WRITING_DENSE_IMPEDING_GRAMMAR_BAND_CAP:4.0}
-      wrong-data-share: ${LEARNING_WRITING_WRONG_DATA_SHARE:0.5}
-      wrong-data-band-cap: ${LEARNING_WRITING_WRONG_DATA_BAND_CAP:4.0}
-      wrong-data-overview-band-cap: ${LEARNING_WRITING_WRONG_DATA_OVERVIEW_BAND_CAP:3.0}
+      impeding-grammar-share: ${GRADING_WRITING_DENSE_IMPEDING_GRAMMAR_SHARE:${LEARNING_WRITING_DENSE_IMPEDING_GRAMMAR_SHARE:0.5}}
+      impeding-grammar-band-cap: ${GRADING_WRITING_DENSE_IMPEDING_GRAMMAR_BAND_CAP:${LEARNING_WRITING_DENSE_IMPEDING_GRAMMAR_BAND_CAP:4.0}}
+      wrong-data-share: ${GRADING_WRITING_WRONG_DATA_SHARE:${LEARNING_WRITING_WRONG_DATA_SHARE:0.5}}
+      wrong-data-band-cap: ${GRADING_WRITING_WRONG_DATA_BAND_CAP:${LEARNING_WRITING_WRONG_DATA_BAND_CAP:4.0}}
+      wrong-data-overview-band-cap: ${GRADING_WRITING_WRONG_DATA_OVERVIEW_BAND_CAP:${LEARNING_WRITING_WRONG_DATA_OVERVIEW_BAND_CAP:3.0}}
 
 app:
   # Read access to the Speaking recordings. Without url and key every Speaking grading fails after its tries.

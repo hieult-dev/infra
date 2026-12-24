@@ -1,0 +1,23 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+.DS_Store
+__pycache__/
+
+.run-logs/
+*.log
+
+# Secrets never enter the repository.
+.env
+secrets/
+*.pem
+*.key
+*.p12
+*.jks

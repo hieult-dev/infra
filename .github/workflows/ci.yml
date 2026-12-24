@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      frame-ref:
+        description: Branch of the backend repository to build against, for a change that spans both
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # The parent POM and the shared libraries live in the backend repository, so this one is checked out into its place there.
+      - name: Check out the frame
+        uses: actions/checkout@v4
+        with:
+          repository: hieult-dev/backend
+          ref: ${{ inputs.frame-ref || 'dev' }}
+          persist-credentials: false
+
+      - name: Check out this repository
+        uses: actions/checkout@v4
+        with:
+          path: infra
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-infra-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-infra-
+
+      # Testcontainers tests are skipped when Docker is missing; fail fast instead of passing without them.
+      - name: Check Docker for Testcontainers
+        run: docker info --format 'Docker {{.ServerVersion}}'
+
+      - name: Build and test
+        run: mvn -B -ntp verify -pl infra/api-gateway,infra/config-server,infra/eureka-server -am
+
+      - name: Upload test reports
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-${{ github.run_attempt }}
+          path: '**/target/surefire-reports/'
+          retention-days: 7

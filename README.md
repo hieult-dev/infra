@@ -1,5 +1,7 @@
 # Hạ tầng hệ thống
 
+Repo này được gắn vào [backend](https://github.com/hieult-dev/backend) bằng git submodule, tại thư mục `infra/`. POM cha và thư viện dùng chung nằm ở backend, nên các lệnh dưới đây chạy từ thư mục gốc của backend.
+
 Thư mục `infra/` chứa các service nền tảng dùng chung cho toàn bộ hệ thống microservices. Các service này nên chạy trước service nghiệp vụ để config, discovery và routing hoạt động đúng.
 
 ## Thành phần
